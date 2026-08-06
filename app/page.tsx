@@ -48,7 +48,6 @@ export default function Home() {
               width={560}
               height={420}
               priority
-              className="shadow-2xl"
               className="opacity-50"
             />
 
