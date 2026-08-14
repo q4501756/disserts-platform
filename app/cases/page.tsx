@@ -9,7 +9,7 @@ interface CaseItem {
 }
 
 interface Material {
-  id: number;
+  id: string;
   case_id: number;
   file_name: string;
   file_path: string;
