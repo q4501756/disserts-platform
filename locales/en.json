@@ -1,0 +1,41 @@
+{
+  "nav": {
+    "home": "Home",
+    "cases": "Cases",
+    "classes": "Classes",
+    "projects": "Projects",
+    "results": "Results",
+    "analytics": "Analytics",
+    "ai": "AI Assistant",
+    "login": "Sign in"
+  },
+  "cases": {
+    "title": "Cases",
+    "subtitle": "Research case management",
+    "add": "Add case",
+    "editor": "Case editor",
+    "save": "Save",
+    "cancel": "Cancel",
+    "select": "Select a case or create a new one.",
+    "passport": "Case passport",
+    "caseTitle": "Case title",
+    "category": "Category / Curriculum section",
+    "class": "Grade",
+    "deadline": "Submission deadline",
+    "workFormat": "Work format",
+    "problemSituation": "Problem situation",
+    "problemQuestion": "Problem question",
+    "goal": "Research goal",
+    "tasks": "Research objectives",
+    "materials": "Source materials",
+    "research": "Research",
+    "basicLevel": "Basic level",
+    "researchLevel": "Research level",
+    "advancedLevel": "Advanced level",
+    "projectLevel": "Project level",
+    "result": "Research result",
+    "reflection": "Reflection",
+    "assessment": "Assessment criteria",
+    "saved": "Case saved"
+  }
+}

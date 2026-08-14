@@ -16,6 +16,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const navItems = [
+  { href: "/admin", label: "Управление" },
+  { href: "/", label: "Главная" },
+  { href: "/cases", label: "Кейсы" },
+  { href: "/classes", label: "Классы" },
+  { href: "/projects", label: "Проекты" },
+  { href: "/results", label: "Результаты" },
+  { href: "/analytics", label: "Аналитика" },
+  { href: "/ai", label: "AI-помощник" },
+];
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -23,77 +34,76 @@ export default function RootLayout({
 }>) {
   const pathname = usePathname();
 
-  const navItems = [
-    { href: "/", label: "Главная" },
-    { href: "/cases", label: "Кейсы" },
-    { href: "/classes", label: "Классы" },
-    { href: "/projects", label: "Проекты" },
-    { href: "/results", label: "Результаты" },
-    { href: "/analytics", label: "Аналитика" },
-    { href: "/ai", label: "AI-помощник" },
-  ];
-
   return (
     <html
       lang="ru"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#00091a] text-white">
-        <div className="h-screen flex overflow-hidden">
-          
-          {/* Сайдбар слева */}
-          <aside className="w-64 bg-[#111827] border-r border-slate-700 flex flex-col shrink-0">
-            <div className="p-6 border-b border-slate-700">
+      <body className="min-h-screen bg-[#00091a] text-white">
+
+        {/* ===== Верхнее меню ===== */}
+        <header className="h-24 border-b border-slate-800/70 bg-[#00091a]">
+          <div className="h-full px-10 flex items-center">
+
+            {/* Логотип */}
+            <Link href="/" className="shrink-0">
               <Image
                 src="/logo.png"
                 alt="InQuest"
-                width={150}
+                width={170}
                 height={60}
-                className="w-36 h-auto"
+                className="w-40 h-auto"
                 priority
               />
-            </div>
+            </Link>
 
-            {/* Динамическая навигация с подсветкой */}
-            <nav className="flex-1 px-6 py-8">
-              <ul className="space-y-5">
-                {navItems.map((item) => {
-                  const isActive = pathname === item.href;
+            {/* Меню */}
+            <nav className="flex items-center gap-9 ml-20">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href;
 
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className={`block transition ${
-                          isActive
-                            ? "text-blue-400 font-semibold"
-                            : "text-slate-300 hover:text-white"
-                        }`}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`text-base font-medium transition-colors ${
+                      isActive
+                        ? "text-blue-400"
+                        : "text-slate-200 hover:text-blue-400"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
 
-            <div className="p-6 border-t border-slate-700">
+            {/* Кнопки */}
+            <div className="ml-auto flex items-center gap-5">
+
               <Link
                 href="/login"
-                className="block w-full rounded-xl bg-blue-600 hover:bg-blue-700 transition py-3 text-center font-semibold text-white"
+                className="rounded-xl border border-slate-500 px-7 py-3 font-semibold text-white hover:border-white transition-colors"
               >
                 Войти
               </Link>
+
+              <Link
+                href="/register"
+                className="rounded-xl bg-blue-600 hover:bg-blue-700 px-7 py-3 font-semibold text-white transition-colors"
+              >
+                Регистрация
+              </Link>
+
             </div>
-          </aside>
+          </div>
+        </header>
 
-          {/* Основной контент страницы справа */}
-          <main className="flex-1 overflow-y-auto">
-            {children}
-          </main>
+        {/* ===== Страницы ===== */}
+        <main className="h-[calc(100vh-6rem)] overflow-hidden">
+          {children}
+        </main>
 
-        </div>
       </body>
     </html>
   );

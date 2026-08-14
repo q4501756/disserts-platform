@@ -1,150 +1,173 @@
 "use client";
 
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+interface Teacher {
+  id: number;
+  school_id: number | null;
+  full_name: string;
+  status: string;
+}
 
 export default function AdminPage() {
-  return (
-    <div className="min-h-screen bg-[#07152B] text-white p-10">
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [loading, setLoading] = useState(true);
 
-      {/* Заголовок */}
-      <div className="mb-10">
-        <h1 className="text-3xl font-bold">
-          Панель администратора
+  useEffect(() => {
+    loadTeachers();
+  }, []);
+
+  async function loadTeachers() {
+    setLoading(true);
+
+    const { data, error } = await supabase
+      .from("teachers")
+      .select("id, school_id, full_name, status")
+      .order("full_name");
+
+    if (error) {
+      alert(error.message);
+      setLoading(false);
+      return;
+    }
+
+    setTeachers(data ?? []);
+    setLoading(false);
+  }
+
+  async function updateStatus(id: number, status: string) {
+    const { error } = await supabase
+      .from("teachers")
+      .update({ status })
+      .eq("id", id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    setTeachers((prev) =>
+      prev.map((teacher) =>
+        teacher.id === id
+          ? { ...teacher, status }
+          : teacher
+      )
+    );
+  }
+
+  function statusClass(status: string) {
+    if (status === "Зарегистрирован") {
+      return "text-emerald-400";
+    }
+
+    if (status === "Отклонён") {
+      return "text-red-400";
+    }
+
+    return "text-amber-400";
+  }
+
+  return (
+    <div className="min-h-full bg-[#070D19] text-slate-100 p-8">
+      <div className="max-w-5xl mx-auto">
+        <h1 className="text-3xl font-bold text-white">
+          Администрирование
         </h1>
 
-        <p className="mt-2 text-slate-400">
-          Управление платформой InQuest
+        <p className="text-slate-400 mt-1">
+          Учётные записи учителей
         </p>
+
+        <div className="mt-8 bg-[#0F172A] border border-slate-800/80 rounded-2xl overflow-hidden">
+          {loading ? (
+            <div className="p-8 text-slate-500">
+              Загрузка...
+            </div>
+          ) : teachers.length === 0 ? (
+            <div className="p-8 text-center text-slate-500">
+              Нет учётных записей учителей.
+            </div>
+          ) : (
+            <div>
+              {teachers.map((teacher) => (
+                <div
+                  key={teacher.id}
+                  className="px-6 py-5 border-b border-slate-800/60 last:border-b-0"
+                >
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-white">
+                        {teacher.full_name}
+                      </p>
+
+                      <p className="text-sm text-slate-500 mt-1">
+                        Кабинет учителя
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-5 shrink-0">
+                      <span
+                        className={`text-sm font-medium ${statusClass(
+                          teacher.status
+                        )}`}
+                      >
+                        {teacher.status}
+                      </span>
+
+                      {teacher.status ===
+                        "Запрос на регистрацию" && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateStatus(
+                                teacher.id,
+                                "Зарегистрирован"
+                              )
+                            }
+                            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors"
+                          >
+                            Одобрить
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateStatus(
+                                teacher.id,
+                                "Отклонён"
+                              )
+                            }
+                            className="px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-red-900/40 text-slate-300 hover:text-red-400 text-sm font-medium transition-colors"
+                          >
+                            Отклонить
+                          </button>
+                        </>
+                      )}
+
+                      {teacher.status === "Отклонён" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateStatus(
+                              teacher.id,
+                              "Запрос на регистрацию"
+                            )
+                          }
+                          className="px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-700 text-slate-300 text-sm font-medium transition-colors"
+                        >
+                          Вернуть запрос
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-
-      {/* Рабочие кабинеты */}
-      <section className="mb-10">
-        <h2 className="text-xl font-semibold mb-5">
-          Рабочие кабинеты
-        </h2>
-
-        <div className="grid md:grid-cols-2 gap-6">
-
-          <Link
-            href="/teacher"
-            className="rounded-2xl bg-[#111827] border border-slate-700 p-8 hover:border-blue-500 hover:shadow-lg hover:shadow-blue-500/10 transition"
-          >
-            <div className="text-5xl mb-5">👨‍🏫</div>
-
-            <h3 className="text-2xl font-bold mb-2">
-              Кабинет учителя
-            </h3>
-
-            <p className="text-slate-400">
-              Создание кейсов, управление классами,
-              просмотр результатов учащихся.
-            </p>
-
-            <div className="mt-6 text-blue-400 font-semibold">
-              Открыть →
-            </div>
-          </Link>
-
-          <Link
-            href="/student"
-            className="rounded-2xl bg-[#111827] border border-slate-700 p-8 hover:border-cyan-500 hover:shadow-lg hover:shadow-cyan-500/10 transition"
-          >
-            <div className="text-5xl mb-5">👨‍🎓</div>
-
-            <h3 className="text-2xl font-bold mb-2">
-              Кабинет ученика
-            </h3>
-
-            <p className="text-slate-400">
-              Выполнение кейсов, получение обратной связи,
-              просмотр собственных результатов.
-            </p>
-
-            <div className="mt-6 text-cyan-400 font-semibold">
-              Открыть →
-            </div>
-          </Link>
-
-        </div>
-      </section>
-
-      {/* Администрирование */}
-      <section>
-
-        <h2 className="text-xl font-semibold mb-5">
-          Администрирование платформы
-        </h2>
-
-        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
-
-          <div className="rounded-2xl bg-[#111827] border border-slate-700 p-6">
-            <div className="text-3xl mb-3">🏫</div>
-
-            <h3 className="font-semibold text-lg mb-2">
-              Школы
-            </h3>
-
-            <p className="text-slate-400 text-sm">
-              Регистрация и управление образовательными организациями.
-            </p>
-
-            <div className="mt-5 text-xs text-blue-400">
-              Скоро
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-[#111827] border border-slate-700 p-6">
-            <div className="text-3xl mb-3">👥</div>
-
-            <h3 className="font-semibold text-lg mb-2">
-              Пользователи
-            </h3>
-
-            <p className="text-slate-400 text-sm">
-              Управление администраторами, учителями и учениками.
-            </p>
-
-            <div className="mt-5 text-xs text-blue-400">
-              Скоро
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-[#111827] border border-slate-700 p-6">
-            <div className="text-3xl mb-3">📊</div>
-
-            <h3 className="font-semibold text-lg mb-2">
-              Статистика
-            </h3>
-
-            <p className="text-slate-400 text-sm">
-              Общая аналитика использования платформы.
-            </p>
-
-            <div className="mt-5 text-xs text-blue-400">
-              Скоро
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-[#111827] border border-slate-700 p-6">
-            <div className="text-3xl mb-3">⚙️</div>
-
-            <h3 className="font-semibold text-lg mb-2">
-              Настройки
-            </h3>
-
-            <p className="text-slate-400 text-sm">
-              Конфигурация платформы и системные параметры.
-            </p>
-
-            <div className="mt-5 text-xs text-blue-400">
-              Скоро
-            </div>
-          </div>
-
-        </div>
-
-      </section>
-
     </div>
   );
 }
