@@ -29,6 +29,17 @@ export default function ClassesPage() {
   const [loadingClasses, setLoadingClasses] = useState(true);
   const [loadingStudents, setLoadingStudents] = useState(false);
 
+  const [showImportStudents, setShowImportStudents] = useState(false);
+const [importing, setImporting] = useState(false);
+
+const [importResult, setImportResult] = useState<
+  {
+    full_name: string;
+    student_code: string;
+    password: string;
+  }[]
+>([]);
+
   useEffect(() => {
     loadClasses();
   }, []);
@@ -69,6 +80,54 @@ export default function ClassesPage() {
     setStudents(data ?? []);
     setLoadingStudents(false);
   }
+  async function importStudents(file: File) {
+  if (!selectedClass) return;
+
+  setImporting(true);
+  setImportResult([]);
+
+  try {
+    const text = await file.text();
+
+    const names = text
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .filter((line) => line.toLowerCase() !== "full_name");
+
+    if (names.length === 0) {
+      alert("В CSV нет учеников");
+      return;
+    }
+
+    const response = await fetch("/api/student/import", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        classId: selectedClass.id,
+        names,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      alert(result.error || "Ошибка импорта");
+      return;
+    }
+
+    setImportResult(result.students);
+
+    await loadStudents(selectedClass.id);
+  } catch (error) {
+    console.error(error);
+    alert("Не удалось импортировать CSV");
+  } finally {
+    setImporting(false);
+  }
+}
 
   async function openClass(item: ClassItem) {
     setSelectedClass(item);
@@ -214,26 +273,23 @@ export default function ClassesPage() {
         ) : (
           <div className="max-w-4xl mx-auto space-y-6">
             {/* Заголовок */}
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-bold text-white">
-                  {selectedClass.name}
-                </h1>
+            <div className="flex items-center gap-3">
+  <button
+    type="button"
+    onClick={() => setShowImportStudents(true)}
+    className="rounded-xl bg-[#1E293B] hover:bg-slate-700 px-5 py-3 font-semibold text-slate-200 transition-colors"
+  >
+    Импорт CSV
+  </button>
 
-                <p className="text-slate-400 mt-1">
-                  Ученики класса
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowAddStudent(true)}
-                className="rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-3 font-semibold text-white transition-colors"
-              >
-                + Добавить ученика
-              </button>
-            </div>
-
+  <button
+    type="button"
+    onClick={() => setShowAddStudent(true)}
+    className="rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-3 font-semibold text-white transition-colors"
+  >
+    + Добавить ученика
+  </button>
+</div>
             {/* Ученики */}
             <div className="bg-[#0F172A] border border-slate-800/80 rounded-2xl overflow-hidden">
               <div className="px-6 py-5 border-b border-slate-800/80">
@@ -382,6 +438,101 @@ export default function ClassesPage() {
           </div>
         </div>
       )}
+{showImportStudents && (
+  <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <div className="w-full max-w-lg bg-[#0F172A] border border-slate-700 rounded-2xl p-6 shadow-2xl">
+
+      <h2 className="text-xl font-semibold text-white">
+        Импорт учеников
+      </h2>
+
+      <p className="text-sm text-slate-400 mt-2">
+        Загрузите CSV-файл с одним ФИО в каждой строке.
+      </p>
+
+      <div className="mt-5">
+        <label className="flex items-center justify-center w-full h-32 rounded-xl border border-dashed border-slate-600 hover:border-blue-500 cursor-pointer transition-colors">
+          <div className="text-center">
+            <div className="text-slate-300 font-medium">
+              {importing
+                ? "Импорт..."
+                : "Нажмите, чтобы выбрать CSV"}
+            </div>
+
+            <div className="text-xs text-slate-500 mt-1">
+              full_name, Фамилия Имя...
+            </div>
+          </div>
+
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            disabled={importing}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+
+              if (file) {
+                importStudents(file);
+              }
+
+              e.currentTarget.value = "";
+            }}
+          />
+        </label>
+      </div>
+
+      {importResult.length > 0 && (
+        <div className="mt-5">
+          <h3 className="font-semibold text-white mb-3">
+            Данные для входа
+          </h3>
+
+          <div className="max-h-64 overflow-y-auto space-y-2">
+            {importResult.map((student) => (
+              <div
+                key={student.student_code}
+                className="rounded-xl bg-[#070D19] border border-slate-800 p-3"
+              >
+                <div className="font-medium text-white">
+                  {student.full_name}
+                </div>
+
+                <div className="text-sm text-blue-400 mt-1">
+                  Код: {student.student_code}
+                </div>
+
+                <div className="text-sm text-slate-300">
+                  Пароль: {student.password}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-xs text-amber-400 mt-3">
+            Сохраните эти данные до закрытия окна.
+            Пароль больше не будет показан.
+          </p>
+        </div>
+      )}
+
+      <div className="flex justify-end gap-3 mt-6">
+        <button
+          type="button"
+          onClick={() => {
+            setShowImportStudents(false);
+            setImportResult([]);
+          }}
+          className="px-5 py-2.5 rounded-xl bg-[#1E293B] hover:bg-slate-700 text-slate-300"
+        >
+          Закрыть
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
+
     </div>
   );
 }

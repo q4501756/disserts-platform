@@ -28,22 +28,28 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      // Ищем существующую школу
-      const { data: existingSchool, error: searchError } = await supabase
-        .from("schools")
-        .select("school_id, name")
-        .ilike("name", schoolName.trim())
-        .maybeSingle();
+      // --------------------------------------------------
+      // 1. Ищем школу
+      // --------------------------------------------------
+
+      const { data: existingSchool, error: searchError } =
+        await supabase
+          .from("schools")
+          .select("school_id, name")
+          .ilike("name", schoolName.trim())
+          .maybeSingle();
 
       if (searchError) {
         setMessage(searchError.message);
-        setLoading(false);
         return;
       }
 
       let schoolId: number;
 
-      // Если школы нет — создаём
+      // --------------------------------------------------
+      // 2. Если школы нет — создаём
+      // --------------------------------------------------
+
       if (!existingSchool) {
         const { data: newSchool, error: createSchoolError } =
           await supabase
@@ -56,7 +62,6 @@ export default function RegisterPage() {
 
         if (createSchoolError) {
           setMessage(createSchoolError.message);
-          setLoading(false);
           return;
         }
 
@@ -65,40 +70,59 @@ export default function RegisterPage() {
         schoolId = existingSchool.school_id;
       }
 
-      // Создаём пользователя
-      const { data: authData, error: authError } =
-        await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-        });
+      // --------------------------------------------------
+      // 3. Создаём Auth пользователя
+      // --------------------------------------------------
 
-      if (authError) {
-        setMessage(authError.message);
-        setLoading(false);
-        return;
-      }
+      const { data: authData, error: authError } =
+  await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: {
+      data: {
+        full_name: fullName.trim(),
+        role: "teacher",
+      },
+    },
+  });
 
       if (!authData.user) {
         setMessage("Не удалось создать учётную запись.");
-        setLoading(false);
         return;
       }
 
-      // Создаём заявку учителя
+      const authId = authData.user.id;
+
+      // --------------------------------------------------
+      // 4. Создаём PROFILE
+      // --------------------------------------------------
+
+      
+
+      // --------------------------------------------------
+      // 5. Создаём запись TEACHER
+      // --------------------------------------------------
+
       const { error: teacherError } = await supabase
         .from("teachers")
         .insert({
-          //id: authData.user.id,
+          auth_id: authId,
           school_id: schoolId,
           full_name: fullName.trim(),
           status: "Запрос на регистрацию",
         });
 
       if (teacherError) {
-        setMessage(teacherError.message);
-        setLoading(false);
+        console.error(teacherError);
+        setMessage(
+          `Профиль создан, но запись учителя не создана: ${teacherError.message}`
+        );
         return;
       }
+
+      // --------------------------------------------------
+      // 6. Успешная регистрация
+      // --------------------------------------------------
 
       setMessage(
         "Заявка отправлена. Дождитесь подтверждения администратора."
@@ -111,9 +135,9 @@ export default function RegisterPage() {
     } catch (error) {
       console.error(error);
       setMessage("Произошла ошибка. Попробуйте ещё раз.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   return (
