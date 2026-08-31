@@ -3,7 +3,10 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="h-full overflow-hidden bg-[#00091a] text-white">
+  
+    
+
+  <div className="h-full overflow-hidden bg-[#00091a] text-white">
       
 
       {/* ===== Sidebar ===== */}
@@ -38,7 +41,22 @@ export default function Home() {
               Развитие исследовательской деятельности учащихся через решение проблемных ситуаций, исследований и практических заданий
 
             </p>
+<div className="flex gap-4 mt-8">
+  <Link
+    href="/login"
+    className="w-52 text-center px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors"
+  >
+    Вход для учителя
+  </Link>
 
+  <Link
+    href="/student/login"
+    className="w-52 text-center px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors"
+  >
+    Вход для ученика
+  </Link>
+
+</div>
           </div>
 
           <div className="flex justify-center">

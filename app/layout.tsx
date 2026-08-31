@@ -21,9 +21,10 @@ const navItems = [
   { href: "/", label: "Главная" },
   { href: "/cases", label: "Кейсы" },
   { href: "/classes", label: "Классы" },
+  { href: "/student", label: "Кабинет ученика" },
   { href: "/projects", label: "Проекты" },
   { href: "/results", label: "Результаты" },
-  { href: "/analytics", label: "Аналитика" },
+  { href: "/analytics", label: "Аналитика" },  
   { href: "/ai", label: "AI-помощник" },
 ];
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { requireRole } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
 interface Teacher {
@@ -13,10 +14,33 @@ interface Teacher {
 export default function AdminPage() {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
+
+  // --------------------------------------------------
+  // Проверка доступа
+  // --------------------------------------------------
 
   useEffect(() => {
-    loadTeachers();
+    async function checkAccess() {
+      const role = await requireRole(["admin"]);
+
+      if (role === "admin") {
+        setAuthorized(true);
+      }
+    }
+
+    checkAccess();
   }, []);
+
+  // --------------------------------------------------
+  // Загружаем учителей только после авторизации
+  // --------------------------------------------------
+
+  useEffect(() => {
+    if (!authorized) return;
+
+    loadTeachers();
+  }, [authorized]);
 
   async function loadTeachers() {
     setLoading(true);
@@ -36,7 +60,14 @@ export default function AdminPage() {
     setLoading(false);
   }
 
-  async function updateStatus(id: number, status: string) {
+  // --------------------------------------------------
+  // Изменение статуса
+  // --------------------------------------------------
+
+  async function updateStatus(
+    id: number,
+    status: string
+  ) {
     const { error } = await supabase
       .from("teachers")
       .update({ status })
@@ -68,9 +99,22 @@ export default function AdminPage() {
     return "text-amber-400";
   }
 
+  // --------------------------------------------------
+  // Пока проверяем доступ — ничего не показываем
+  // --------------------------------------------------
+
+  if (!authorized) {
+    return null;
+  }
+
+  // --------------------------------------------------
+  // Админка
+  // --------------------------------------------------
+
   return (
     <div className="min-h-full bg-[#070D19] text-slate-100 p-8">
       <div className="max-w-5xl mx-auto">
+
         <h1 className="text-3xl font-bold text-white">
           Администрирование
         </h1>
@@ -80,6 +124,7 @@ export default function AdminPage() {
         </p>
 
         <div className="mt-8 bg-[#0F172A] border border-slate-800/80 rounded-2xl overflow-hidden">
+
           {loading ? (
             <div className="p-8 text-slate-500">
               Загрузка...
@@ -90,13 +135,17 @@ export default function AdminPage() {
             </div>
           ) : (
             <div>
+
               {teachers.map((teacher) => (
                 <div
                   key={teacher.id}
                   className="px-6 py-5 border-b border-slate-800/60 last:border-b-0"
                 >
+
                   <div className="flex items-center justify-between gap-6">
+
                     <div className="min-w-0">
+
                       <p className="font-semibold text-white">
                         {teacher.full_name}
                       </p>
@@ -104,9 +153,11 @@ export default function AdminPage() {
                       <p className="text-sm text-slate-500 mt-1">
                         Кабинет учителя
                       </p>
+
                     </div>
 
                     <div className="flex items-center gap-5 shrink-0">
+
                       <span
                         className={`text-sm font-medium ${statusClass(
                           teacher.status
@@ -160,12 +211,15 @@ export default function AdminPage() {
                           Вернуть запрос
                         </button>
                       )}
+
                     </div>
                   </div>
                 </div>
               ))}
+
             </div>
           )}
+
         </div>
       </div>
     </div>

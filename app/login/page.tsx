@@ -66,6 +66,19 @@ if (profileError || !profile) {
           Вход в InQuest
         </h1>
 
+
+<p className="text-center text-sm text-slate-400 mt-6">
+  Вы ученик?{" "}
+  <a
+    href="/student/login"
+    className="text-blue-400 hover:text-blue-300"
+  >
+    Войти по коду
+  </a>
+</p>
+
+
+
         <p className="text-slate-400 text-center mb-8">
           Введите данные своей учетной записи
         </p>
@@ -119,4 +132,8 @@ if (profileError || !profile) {
 
     </div>
   );
+
+
+
+  
 }
